@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07402b">
+<title>Plenum-Umfrage</title>
+<style>
+:root{
+  --g950:#052e1e; --g900:#07402b; --g700:#0b6240; --g600:#0f7a50; --g500:#15935f;
+  --g300:#86d4ab; --g100:#e4f4ea; --g50:#f2faf5;
+  --red:#d8283c; --red-d:#b81e31;
+  --ink:#10241a; --muted:#5e7367; --line:#d9e8df;
+  --r:18px; --shadow:0 12px 32px -14px rgba(7,64,43,.35);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; min-height:100vh; color:var(--ink);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:
+    radial-gradient(1100px 520px at 95% -10%, #cdeedd 0, transparent 60%),
+    radial-gradient(900px 500px at -10% 12%, #e6f6ed 0, transparent 55%),
+    var(--g50);
+}
+.hero{
+  background:linear-gradient(135deg,var(--g950),var(--g700) 68%,var(--g500));
+  color:#fff; padding:calc(30px + env(safe-area-inset-top)) 20px 70px;
+  border-radius:0 0 38px 38px; position:relative; overflow:hidden;
+}
+.hero::before{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero::after{content:"";position:absolute;right:52px;bottom:30px;width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 0 8px rgba(216,40,60,.2),0 0 0 22px rgba(216,40,60,.08)}
+.hero-in{max-width:680px;margin:0 auto;position:relative}
+.hero-in.wide{max-width:1000px}
+.eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--g300);margin-bottom:6px}
+h1{margin:0 0 8px;font-size:clamp(28px,6.5vw,42px);line-height:1.08;letter-spacing:-.025em}
+.sub{margin:0;max-width:34em;color:rgba(255,255,255,.82)}
+main{max-width:680px;margin:-42px auto 0;padding:0 16px 130px;position:relative}
+main.wide{max-width:1000px}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:22px;margin-bottom:16px;border:1px solid rgba(255,255,255,.7)}
+.card h2{margin:0 0 10px;font-size:19px;letter-spacing:-.01em}
+.steps{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:12px}
+.steps li{display:flex;gap:12px;align-items:flex-start}
+.steps b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--g100);color:var(--g700);font-size:14px}
+.btn{
+  appearance:none;border:0;cursor:pointer;font:inherit;font-weight:650;padding:14px 22px;border-radius:14px;
+  color:#fff;background:linear-gradient(135deg,var(--g700),var(--g500));
+  box-shadow:0 10px 20px -10px rgba(11,98,64,.8);transition:transform .15s,box-shadow .15s,opacity .15s;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55;cursor:default;transform:none}
+.btn.red{background:linear-gradient(135deg,var(--red-d),var(--red));box-shadow:0 10px 20px -10px rgba(216,40,60,.9)}
+.btn.ghost{background:#fff;color:var(--g700);border:1.5px solid var(--line);box-shadow:none}
+.btn.small{padding:9px 14px;font-size:14px;border-radius:11px}
+.btn.block{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+
+/* Ranking */
+.hint{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--muted);margin:0 0 14px;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.hint .pill{flex:none;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--g100);color:var(--g700)}
+.list{position:relative;display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.item{
+  position:relative;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+  border-radius:15px;padding:9px 8px 9px 4px;box-shadow:0 3px 8px -5px rgba(7,64,43,.35);
+  user-select:none;-webkit-user-select:none;
+}
+.item.dragging{z-index:10;border-color:var(--g500);box-shadow:0 22px 40px -12px rgba(7,64,43,.5);transition:none!important;background:#fbfffc}
+.grip{width:38px;height:46px;flex:none;display:grid;place-items:center;touch-action:none;cursor:grab;color:#86ad96;border-radius:10px}
+.grip:active{cursor:grabbing}
+.badge{
+  width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:750;font-size:15px;
+  background:var(--g100);color:var(--g700);transition:background .2s,color .2s;
+}
+.item[data-r="1"] .badge{background:linear-gradient(135deg,var(--red-d),var(--red));color:#fff}
+.item[data-r="2"] .badge,.item[data-r="3"] .badge{background:linear-gradient(135deg,var(--g700),var(--g500));color:#fff}
+.txt{flex:1;font-weight:520;overflow-wrap:anywhere;padding:2px 2px}
+.mv{display:flex;flex-direction:column;gap:3px;flex:none}
+.mv button{width:34px;height:22px;border:0;border-radius:7px;background:var(--g50);color:var(--g700);cursor:pointer;display:grid;place-items:center;padding:0}
+.mv button:hover{background:var(--g100)}
+.bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;
+  padding:26px 16px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,rgba(242,250,245,1) 55%,rgba(242,250,245,0));
+}
+.bar .btn{width:100%;max-width:648px;font-size:17px;padding:16px}
+
+/* Danke */
+.done{text-align:center;padding:30px 22px}
+.check{width:84px;height:84px;margin:4px auto 14px;border-radius:50%;background:linear-gradient(135deg,var(--g700),var(--g500));display:grid;place-items:center;box-shadow:0 14px 28px -12px rgba(11,98,64,.8);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.check svg{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .5s .25s forwards}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.mine{list-style:none;margin:16px 0 0;padding:0;text-align:left;display:grid;gap:6px}
+.mine li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:11px;background:var(--g50);font-size:14.5px}
+.mine b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--g700);font-size:13px}
+
+/* Admin */
+.field{width:100%;font:inherit;padding:14px 16px;border-radius:13px;border:1.5px solid var(--line);background:#fff;outline:none}
+.field:focus{border-color:var(--g500);box-shadow:0 0 0 4px rgba(21,147,95,.15)}
+.err{color:var(--red-d);font-weight:600;min-height:1.4em;margin:8px 2px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow)}
+.stat small{display:block;color:var(--muted);font-size:12.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
+.stat strong{font-size:34px;letter-spacing:-.02em;line-height:1.2}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--g500);box-shadow:0 0 0 0 rgba(21,147,95,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(21,147,95,0)}100%{box-shadow:0 0 0 0 rgba(21,147,95,0)}}
+.res{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rrow{
+  position:relative;display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;
+  background:#fff;border-radius:16px;padding:12px 16px 12px 12px;border:1px solid var(--line);overflow:hidden;
+}
+.rrow .rb{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-weight:800;font-size:18px;background:var(--g100);color:var(--g700)}
+.rrow[data-top="1"] .rb{background:linear-gradient(135deg,var(--red-d),var(--red));color:#fff}
+.rrow[data-top="2"] .rb,.rrow[data-top="3"] .rb{background:linear-gradient(135deg,var(--g700),var(--g500));color:#fff}
+.rrow .rt{font-weight:600;overflow-wrap:anywhere}
+.track{height:9px;background:var(--g100);border-radius:9px;margin-top:8px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--g600),var(--g300));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.rrow[data-top="1"] .fill{background:linear-gradient(90deg,var(--red-d),#f0707f)}
+.rm{text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
+.rm b{display:block;font-size:19px;color:var(--ink)}
+.tie{font-size:11px;font-weight:700;color:var(--red-d);margin-left:6px}
+.empty{padding:34px 10px;text-align:center;color:var(--muted)}
+.qr{display:none;text-align:center}
+.qr.on{display:block}
+.qr img{width:200px;height:200px;image-rendering:pixelated;border-radius:12px;border:1px solid var(--line);padding:8px;background:#fff}
+.qr small{display:block;margin-top:8px;color:var(--muted);word-break:break-all}
+
+/* Sonstiges */
+.foot{max-width:1000px;margin:0 auto;padding:0 16px 30px;text-align:center;font-size:13px;color:var(--muted)}
+.foot a{color:var(--g700)}
+.demo{display:inline-block;margin-bottom:8px;padding:4px 12px;border-radius:99px;background:#fff3d6;color:#7a5400;font-size:12.5px;font-weight:600}
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(5,46,30,.55);backdrop-filter:blur(4px);animation:fade .15s}
+.modal .box{background:#fff;border-radius:22px;padding:26px;max-width:420px;width:100%;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.modal h3{margin:0 0 8px;font-size:21px}
+.modal p{color:var(--muted);margin:0 0 20px}
+@keyframes fade{from{opacity:0}}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;max-width:90vw;box-shadow:0 14px 30px -10px rgba(0,0,0,.5)}
+.fadein{animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media (max-width:480px){.rrow{grid-template-columns:38px 1fr;}.rrow .rm{grid-column:2;text-align:left;display:flex;gap:8px;align-items:baseline}.rrow .rm b{display:inline;font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* =====================================================================
+   KONFIGURATION – hier anpassen
+   ===================================================================== */
+const CONFIG = {
+  TITLE: 'Plenum-Umfrage',
+  EYEBROW: 'Jetzt abstimmen',
+  SUBTITLE: 'Bring die Aussagen in deine Reihenfolge. Gemeinsam ergibt sich daraus die Rangfolge des Plenums.',
+  INSTRUCTION: 'Ganz oben steht, was dir am wichtigsten ist.',
+
+  // Supabase-Zugangsdaten (siehe README). Leer lassen = Demo-Modus (nur lokal im Browser).
+  SUPABASE_URL: 'https://copptzkfowwlsubygsxq.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_VkCWvkRr071UCl5_3pXXKg_jvibSvCi',
+
+  // Die Fragen: hier austauschen. Anzahl frei wählbar (Standard: 15).
+  QUESTIONS: [
+    'Wenn ich meine Arbeit gut mache, bemerkt meine direkte Führungskraft das und erkennt es an.',
+    'Ich glaube, dass die Ergebnisse dieser Umfrage von meiner direkten Führungskraft konstruktiv genutzt werden.',
+    'Unsere Führungskräfte sind gut darin, die Gründe für wichtige Entscheidungen zu erläutern.',
+    'In meinem Unternehmen arbeiten die verschiedenen Abteilungen zusammen und unterstützen sich gegenseitig.',
+    'Mein Unternehmen nimmt die notwendigen Veränderungen vor, um im Wettbewerb bestehen zu können.',
+    'Ich habe die Möglichkeit, beständig zu lernen und zu wachsen.',
+    'Ich habe die Weiterbildungen erhalten, die ich brauche, um eine gute Arbeit zu leisten.',
+    'Ich habe klar definierte Leistungs- und Zielvorgaben.',
+    'Je besser meine Leistung ist, desto besser sind meine Entwicklungsmöglichkeiten.',
+    'Ich habe den Eindruck, dass ich mitbestimmen und Einfluss auf die Vorgehensweise in meinem Unternehmen nehmen kann.',
+    'Ich werde ermutigt, über neue Wege nachzudenken, um meine Arbeit effektiver zu erledigen.',
+    'Dort, wo ich arbeite, werden klare Prioritäten für die zu erledigenden Aufgaben gesetzt.',
+    'Ich bin mir darüber im Klaren, wie meine eigene Arbeit zur Erreichung der Ziele meines Unternehmens beiträgt.',
+    'Ich habe ein klares Verständnis davon, wie mein Unternehmen KI einsetzen möchte.',
+    'Ich habe die notwendigen Schulungen erhalten, um für meine Rolle relevante KI-Tools zu nutzen.'
+  ]
+};
+
+/* =====================================================================
+   Hilfsfunktionen
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const app = $('#app');
+const N = CONFIG.QUESTIONS.length;
+const DEMO = !CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY;
+const fmt = n => Number(n).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function toast(msg) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = el('div', 'toast', msg); document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+function flip(getEls, mutate) {
+  const first = new Map(getEls().map(e => [e, e.getBoundingClientRect().top]));
+  mutate();
+  getEls().forEach(e => {
+    const f = first.get(e);
+    if (f == null || e.classList.contains('dragging')) return;
+    const dy = f - e.getBoundingClientRect().top;
+    if (!dy) return;
+    e.style.transition = 'none';
+    e.style.transform = `translateY(${dy}px)`;
+    e.getBoundingClientRect();
+    e.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)';
+    e.style.transform = '';
+  });
+}
+
+/* =====================================================================
+   Datenzugriff: Supabase (RPC) oder Demo-Modus (localStorage)
+   ===================================================================== */
+async function rpc(fn, args) {
+  const r = await fetch(`${CONFIG.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: CONFIG.SUPABASE_ANON_KEY },
+    body: JSON.stringify(args || {})
+  });
+  const t = await r.text();
+  let j = null; try { j = t ? JSON.parse(t) : null; } catch { j = t; }
+  if (!r.ok) throw new Error((j && j.message) || t || r.statusText);
+  return j;
+}
+
+const DS = {
+  get() { return store.get('plenum_demo') || { round: 1, votes: [] }; },
+  set(v) { store.set('plenum_demo', v); }
+};
+function aggregate(round, votes) {
+  if (!votes.length) return { round, votes: 0, items: [] };
+  const sums = new Array(N).fill(0);
+  votes.forEach(v => v.forEach((q, i) => { sums[q - 1] += i + 1; }));
+  const items = sums.map((s, i) => ({ q: i + 1, sum: s, avg: s / votes.length }));
+  items.sort((a, b) => a.sum - b.sum || a.q - b.q);
+  return { round, votes: votes.length, items };
+}
+
+const api = {
+  async round() { return DEMO ? DS.get().round : rpc('get_round'); },
+  async submit(round, ranking) {
+    if (!DEMO) return rpc('submit_vote', { p_round: round, p_ranking: ranking });
+    const d = DS.get(); d.votes.push(ranking); DS.set(d);
+  },
+  async results(pw) {
+    if (!DEMO) return rpc('get_results', { p_pw: pw });
+    if (pw !== 'admin') throw new Error('unauthorized');
+    const d = DS.get(); return aggregate(d.round, d.votes);
+  },
+  async reset(pw) {
+    if (!DEMO) return rpc('reset_survey', { p_pw: pw });
+    if (pw !== 'admin') throw new Error('unauthorized');
+    const d = DS.get(); d.round += 1; d.votes = []; DS.set(d); return d.round;
+  },
+  seedDemo() {
+    const pop = Array.from({ length: N }, () => Math.random() * N);
+    const d = DS.get();
+    for (let k = 0; k < 40; k++) {
+      const order = pop.map((p, i) => [p + (Math.random() - .5) * N * .7, i + 1]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+      d.votes.push(order);
+    }
+    DS.set(d);
+  }
+};
+
+/* =====================================================================
+   Seitengerüst
+   ===================================================================== */
+function shell({ eyebrow, title, sub, wide }) {
+  app.innerHTML = `
+    <header class="hero"><div class="hero-in ${wide ? 'wide' : ''}">
+      <span class="eyebrow"></span><h1></h1><p class="sub"></p>
+    </div></header>
+    <main class="${wide ? 'wide' : ''}"></main>
+    <footer class="foot"></footer>`;
+  $('.eyebrow').textContent = eyebrow || '';
+  $('h1').textContent = title;
+  $('.sub').textContent = sub || '';
+  if (!sub) $('.sub').remove();
+  const foot = $('.foot');
+  if (DEMO) foot.append(Object.assign(el('div', 'demo', 'Demo-Modus: Daten bleiben nur in diesem Browser'), {}), el('br'));
+  const link = el('a', '', location.hash === '#admin' ? 'Zur Umfrage' : 'Admin');
+  link.href = location.hash === '#admin' ? '#' : '#admin';
+  foot.append(link);
+  window.scrollTo(0, 0);
+  return $('main');
+}
+
+/* =====================================================================
+   Teilnehmende: Intro -> Ranking -> Danke
+   ===================================================================== */
+async function viewParticipant() {
+  const main = shell({ eyebrow: CONFIG.EYEBROW, title: CONFIG.TITLE, sub: CONFIG.SUBTITLE });
+  main.innerHTML = '<div class="card empty">Lade …</div>';
+  let round;
+  try { round = await api.round(); }
+  catch (e) { main.innerHTML = ''; const c = el('div', 'card'); c.append(el('h2', '', 'Keine Verbindung'), el('p', '', 'Die Umfrage ist gerade nicht erreichbar. Bitte lade die Seite neu.')); main.append(c); return; }
+
+  const voted = store.get('plenum_voted');
+  if (voted && voted.round === round) return viewThanks(voted.ranking);
+  viewIntro(round);
+}
+
+function viewIntro(round) {
+  const main = shell({ eyebrow: CONFIG.EYEBROW, title: CONFIG.TITLE, sub: CONFIG.SUBTITLE });
+  const c = el('div', 'card fadein');
+  c.innerHTML = `
+    <h2>So geht’s</h2>
+    <ol class="steps">
+      <li><b>1</b><span>Du siehst <strong>${N} Aussagen</strong> in zufälliger Reihenfolge.</span></li>
+      <li><b>2</b><span>Ziehe sie am Griff links in deine Reihenfolge. ${CONFIG.INSTRUCTION}</span></li>
+      <li><b>3</b><span>Tippe auf <strong>Abschicken</strong>. Das geht nur einmal, die Abstimmung ist anonym.</span></li>
+    </ol>
+    <button class="btn block">Los geht’s</button>`;
+  $('button', c).onclick = () => viewRank(round);
+  main.append(c);
+}
+
+const GRIP = '<svg width="18" height="22" viewBox="0 0 18 22" fill="currentColor"><circle cx="5" cy="4" r="2"/><circle cx="13" cy="4" r="2"/><circle cx="5" cy="11" r="2"/><circle cx="13" cy="11" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="13" cy="18" r="2"/></svg>';
+const UP = '<svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6.5 6 2l4.5 4.5"/></svg>';
+const DOWN = '<svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg>';
+
+function viewRank(round) {
+  const main = shell({ eyebrow: 'Deine Rangfolge', title: CONFIG.TITLE, sub: CONFIG.INSTRUCTION });
+  const hint = el('div', 'hint');
+  hint.append(el('span', 'pill', '1 = am wichtigsten'), el('span', '', 'Am Griff ziehen oder die Pfeile nutzen.'));
+  const list = el('ol', 'list');
+
+  shuffle(CONFIG.QUESTIONS.map((_, i) => i + 1)).forEach(q => {
+    const li = el('li', 'item'); li.dataset.q = q;
+    li.innerHTML = `<div class="grip" aria-label="Verschieben">${GRIP}</div><div class="badge"></div><div class="txt"></div>
+      <div class="mv"><button type="button" data-d="-1" aria-label="Nach oben">${UP}</button><button type="button" data-d="1" aria-label="Nach unten">${DOWN}</button></div>`;
+    $('.txt', li).textContent = CONFIG.QUESTIONS[q - 1];
+    list.append(li);
+  });
+
+  const renumber = () => [...list.children].forEach((li, i) => { li.dataset.r = i + 1; $('.badge', li).textContent = i + 1; });
+  renumber();
+
+  list.addEventListener('click', e => {
+    const b = e.target.closest('.mv button'); if (!b) return;
+    const li = b.closest('.item'), d = +b.dataset.d;
+    const ref = d < 0 ? li.previousElementSibling : li.nextElementSibling;
+    if (!ref) return;
+    flip(() => [...list.children], () => { d < 0 ? list.insertBefore(li, ref) : list.insertBefore(ref, li); });
+    renumber();
+  });
+  makeSortable(list, renumber);
+
+  const wrap = el('div', 'fadein'); wrap.append(hint, list);
+  main.append(wrap);
+
+  const bar = el('div', 'bar');
+  const btn = el('button', 'btn red', 'Rangfolge abschicken');
+  bar.append(btn); document.body.append(bar);
+  const cleanup = () => bar.remove();
+  window.addEventListener('hashchange', cleanup, { once: true });
+
+  btn.onclick = async () => {
+    const ranking = [...list.children].map(li => +li.dataset.q);
+    btn.disabled = true; btn.textContent = 'Sende …';
+    try {
+      try { await api.submit(round, ranking); }
+      catch (e) {
+        if (/round_mismatch/.test(e.message)) { round = await api.round(); await api.submit(round, ranking); }
+        else throw e;
+      }
+      store.set('plenum_voted', { round, ranking });
+      cleanup(); viewThanks(ranking);
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Rangfolge abschicken';
+      toast('Das hat nicht geklappt. Bitte nochmal versuchen.');
+    }
+  };
+}
+
+function makeSortable(list, onChange) {
+  let d = null;
+  const kids = () => [...list.children];
+  const mid = (e, dy = 0) => e.offsetTop + e.offsetHeight / 2 + dy;
+
+  function update() {
+    if (!d) return;
+    const dy = (d.curY - d.anchorY) + (window.scrollY - d.anchorScroll);
+    d.el.style.transform = `translateY(${dy}px) scale(1.025)`;
+    const all = kids(), i = all.indexOf(d.el), m = mid(d.el, dy);
+    let target = null, after = false;
+    for (let j = i + 1; j < all.length; j++) { if (m > mid(all[j])) { target = all[j]; after = true; } else break; }
+    if (!target) for (let j = i - 1; j >= 0; j--) { if (m < mid(all[j])) { target = all[j]; after = false; } else break; }
+    if (target) {
+      const before = d.el.offsetTop;
+      flip(kids, () => { after ? list.insertBefore(d.el, target.nextSibling) : list.insertBefore(d.el, target); });
+      d.anchorY += d.el.offsetTop - before;
+      d.el.style.transform = `translateY(${(d.curY - d.anchorY) + (window.scrollY - d.anchorScroll)}px) scale(1.025)`;
+      onChange();
+    }
+  }
+  function loop() {
+    if (!d) return;
+    if (d.curY < 90) window.scrollBy(0, -14);
+    else if (d.curY > window.innerHeight - 90) window.scrollBy(0, 14);
+    update();
+    d.raf = requestAnimationFrame(loop);
+  }
+  list.addEventListener('pointerdown', e => {
+    const g = e.target.closest('.grip'); if (!g || d) return;
+    e.preventDefault();
+    const li = g.closest('.item');
+    d = { el: li, pid: e.pointerId, curY: e.clientY, anchorY: e.clientY, anchorScroll: window.scrollY, grip: g };
+    try { g.setPointerCapture(e.pointerId); } catch {}
+    li.classList.add('dragging');
+    if (navigator.vibrate) try { navigator.vibrate(8); } catch {}
+    d.raf = requestAnimationFrame(loop);
+  });
+  list.addEventListener('pointermove', e => { if (d && e.pointerId === d.pid) d.curY = e.clientY; });
+  const end = e => {
+    if (!d || e.pointerId !== d.pid) return;
+    cancelAnimationFrame(d.raf);
+    const li = d.el; d = null;
+    li.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1)';
+    li.style.transform = '';
+    li.classList.remove('dragging');
+    setTimeout(() => { li.style.transition = ''; }, 220);
+    onChange();
+  };
+  list.addEventListener('pointerup', end);
+  list.addEventListener('pointercancel', end);
+}
+
+function viewThanks(ranking) {
+  const main = shell({ eyebrow: 'Fertig', title: 'Danke für deine Stimme!', sub: 'Deine Rangfolge ist angekommen. Das Gesamtergebnis zeigen wir im Plenum.' });
+  const c = el('div', 'card done fadein');
+  c.innerHTML = `<div class="check"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>Deine Rangfolge</h2>`;
+  const ol = el('ol', 'mine');
+  (ranking || []).forEach((q, i) => {
+    const li = el('li'); li.append(el('b', '', i + 1), el('span', '', CONFIG.QUESTIONS[q - 1] || ''));
+    ol.append(li);
+  });
+  c.append(ol); main.append(c);
+}
+
+/* =====================================================================
+   Admin: Login -> Dashboard (live) mit Export, QR und Reset
+   ===================================================================== */
+let pollTimer = null;
+
+function viewAdmin() {
+  const pw = sessionStorage.getItem('plenum_pw');
+  if (pw) return viewDashboard(pw, true);
+  const main = shell({ eyebrow: 'Administration', title: 'Admin-Bereich', sub: 'Auswertung und Zurücksetzen der Umfrage.' });
+  const c = el('div', 'card fadein');
+  c.innerHTML = `<h2>Anmelden</h2><input class="field" type="password" placeholder="Admin-Passwort" autocomplete="current-password"><div class="err"></div>
+    <button class="btn block">Anmelden</button>`;
+  if (DEMO) c.append(Object.assign(el('p', '', 'Demo-Modus: Das Passwort lautet „admin“.'), { style: 'color:var(--muted);font-size:14px;margin:12px 0 0' }));
+  const input = $('input', c), btn = $('button', c), err = $('.err', c);
+  const go = async () => {
+    btn.disabled = true; err.textContent = '';
+    try { await api.results(input.value); sessionStorage.setItem('plenum_pw', input.value); viewDashboard(input.value); }
+    catch (e) { err.textContent = /unauthorized/.test(e.message) ? 'Falsches Passwort.' : 'Verbindung fehlgeschlagen.'; btn.disabled = false; }
+  };
+  btn.onclick = go; input.onkeydown = e => { if (e.key === 'Enter') go(); };
+  main.append(c); input.focus();
+}
+
+function viewDashboard(pw, silent) {
+  const main = shell({ eyebrow: 'Live-Ergebnis', title: CONFIG.TITLE, sub: 'Gesamtrangfolge aus allen abgegebenen Stimmen. Platz 1 hat die niedrigste Punktsumme.', wide: true });
+
+  const stats = el('div', 'stats');
+  stats.innerHTML = `<div class="stat"><small>Teilnehmende</small><strong id="sv">–</strong></div>
+    <div class="stat"><small>Aussagen</small><strong>${N}</strong></div>
+    <div class="stat"><small>Status</small><strong style="font-size:18px;line-height:2.1"><span class="live"><i></i><span id="st">verbinde …</span></span></strong></div>`;
+
+  const tools = el('div', 'row'); tools.style.marginBottom = '16px';
+  const bQr = el('button', 'btn ghost small', 'QR-Code anzeigen');
+  const bCsv = el('button', 'btn ghost small', 'CSV exportieren');
+  const bDemo = el('button', 'btn ghost small', '40 Testdaten erzeugen');
+  const bOut = el('button', 'btn ghost small', 'Abmelden');
+  const bReset = el('button', 'btn red small', 'Umfrage zurücksetzen');
+  tools.append(bQr, bCsv); if (DEMO) tools.append(bDemo);
+  tools.append(el('span', 'spacer'), bOut, bReset);
+
+  const qr = el('div', 'card qr');
+  const card = el('div', 'card');
+  const ul = el('ul', 'res'); card.append(ul);
+  main.append(stats, tools, qr, card);
+
+  const rows = new Map();
+  let last = null;
+
+  function draw(data) {
+    last = data;
+    $('#sv').textContent = data.votes;
+    $('#st').textContent = 'aktualisiert ' + new Date().toLocaleTimeString('de-DE');
+    const empty = $('.empty', card);
+    if (!data.items.length) {
+      ul.style.display = 'none';
+      if (!empty) card.append(Object.assign(el('div', 'empty'), { innerHTML: '<strong>Noch keine Stimmen.</strong><br>Sobald jemand abstimmt, erscheint hier die Rangfolge.' }));
+      return;
+    }
+    if (empty) empty.remove();
+    ul.style.display = '';
+    flip(() => [...ul.children], () => {
+      data.items.forEach((it, idx) => {
+        let r = rows.get(it.q);
+        if (!r) {
+          r = el('li', 'rrow');
+          r.innerHTML = '<div class="rb"></div><div><div class="rt"></div><div class="track"><div class="fill"></div></div></div><div class="rm"></div>';
+          $('.rt', r).textContent = CONFIG.QUESTIONS[it.q - 1];
+          rows.set(it.q, r);
+        }
+        const prev = data.items[idx - 1], next = data.items[idx + 1];
+        const tie = (prev && prev.sum === it.sum) || (next && next.sum === it.sum);
+        r.dataset.top = idx < 3 ? idx + 1 : '';
+        $('.rb', r).textContent = idx + 1;
+        const rt = $('.rt', r); rt.querySelector('.tie')?.remove();
+        if (tie) rt.append(el('span', 'tie', 'GLEICHSTAND'));
+        const avg = Number(it.avg);
+        const pct = N > 1 ? Math.max(4, ((N - avg) / (N - 1)) * 100) : 100;
+        requestAnimationFrame(() => { $('.fill', r).style.width = pct + '%'; });
+        $('.rm', r).innerHTML = `<b>${it.sum}</b>Punkte · Ø Platz ${fmt(avg)}`;
+        ul.append(r);
+      });
+    });
+  }
+
+  async function refresh() {
+    try { draw(await api.results(pw)); }
+    catch (e) {
+      if (/unauthorized/.test(e.message)) { sessionStorage.removeItem('plenum_pw'); route(); return; }
+      $('#st').textContent = 'Verbindung gestört';
+    }
+  }
+  refresh();
+  clearInterval(pollTimer); pollTimer = setInterval(refresh, 4000);
+
+  bOut.onclick = () => { sessionStorage.removeItem('plenum_pw'); route(); };
+  bDemo.onclick = () => { api.seedDemo(); refresh(); };
+
+  bCsv.onclick = () => {
+    if (!last || !last.items.length) return toast('Noch keine Daten zum Exportieren.');
+    const lines = ['Platz;Frage;Punkte;Durchschnittsplatz;Stimmen'];
+    last.items.forEach((it, i) => lines.push([i + 1, '"' + CONFIG.QUESTIONS[it.q - 1].replace(/"/g, '""') + '"', it.sum, String(Number(it.avg).toFixed(2)).replace('.', ','), last.votes].join(';')));
+    const a = el('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'umfrage-ergebnis.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+
+  bQr.onclick = async () => {
+    const on = qr.classList.toggle('on');
+    bQr.textContent = on ? 'QR-Code verbergen' : 'QR-Code anzeigen';
+    if (!on || qr.dataset.done) return;
+    const url = location.href.split('#')[0];
+    try {
+      if (!window.qrcode) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; s.onload = res; s.onerror = rej; document.head.append(s); });
+      const q = window.qrcode(0, 'M'); q.addData(url); q.make();
+      const img = el('img'); img.alt = 'QR-Code zur Umfrage'; img.src = q.createDataURL(8, 2);
+      qr.append(img, el('small', '', url)); qr.dataset.done = '1';
+    } catch { qr.append(el('small', '', 'QR-Code konnte nicht geladen werden. Link: ' + url)); qr.dataset.done = '1'; }
+  };
+
+  bReset.onclick = () => {
+    const m = el('div', 'modal');
+    m.innerHTML = `<div class="box"><h3>Umfrage zurücksetzen?</h3><p>Alle <strong>${last ? last.votes : 0} Stimmen</strong> werden gelöscht. Danach kann jede Person erneut abstimmen. Das lässt sich nicht rückgängig machen.</p>
+      <div class="row"><button class="btn ghost" data-a="no">Abbrechen</button><span class="spacer"></span><button class="btn red" data-a="yes">Ja, zurücksetzen</button></div></div>`;
+    m.onclick = async e => {
+      const a = e.target.dataset && e.target.dataset.a;
+      if (e.target === m || a === 'no') return m.remove();
+      if (a === 'yes') {
+        e.target.disabled = true;
+        try { await api.reset(pw); m.remove(); store.set('plenum_voted', null); toast('Umfrage wurde zurückgesetzt.'); refresh(); }
+        catch { m.remove(); toast('Zurücksetzen hat nicht geklappt.'); }
+      }
+    };
+    document.body.append(m);
+  };
+}
+
+/* =====================================================================
+   Router
+   ===================================================================== */
+function route() {
+  clearInterval(pollTimer);
+  document.querySelectorAll('.bar,.modal').forEach(n => n.remove());
+  if (location.hash === '#admin') viewAdmin(); else viewParticipant();
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
